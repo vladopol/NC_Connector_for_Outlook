@@ -4,6 +4,20 @@ All notable changes to **NC Connector for Outlook** will be documented in this f
 
 This project follows the principles of **Keep a Changelog** and **Semantic Versioning**.
 
+## [3.1.0.28] - 2026-12-11
+
+Fork patch on upstream 3.1.0.
+
+---
+
+### Rooms from Outlook are never listed
+
+- **"Show in search" is removed from the room dialog and from the defaults in Settings; every room is
+  created with `listable=0`.** A room is reached only by its members and by the room link. Upstream
+  ticks the option by default, so rooms created from Outlook so far were visible to every user of the
+  server in Talk's "Open conversations" and could be joined by anyone. Existing rooms are not changed
+  by the connector.
+
 ## [3.1.0.27] - 2026-12-11
 
 Fork patch on upstream 3.1.0.

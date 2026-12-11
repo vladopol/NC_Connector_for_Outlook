@@ -60,6 +60,7 @@ monotonically ordered in Add/Remove Programs.
 | Email signature | **Removed entirely** — files, settings fields, hidden tab | Requires a server-side Nextcloud component never installed here. The tab was already hidden upstream, but the runtime still performed an uncached synchronous network policy check on every compose, reply and forward — the root cause of a Reading Pane rendering bug |
 | Room type selector | Hidden; always `EventConversation` | Outlook meetings map to Event Conversations. Group conversations are created in Talk directly |
 | Voice chat | **"Voice chat (quick join)" ticked by default** — `preset=voiceroom`, no lobby | Join from the link in one click, silent join. See [Voice chat](#voice-chat) |
+| "Show in search" | Hidden; always `listable=0` (3.1.0.28) | A meeting room is for its members and whoever has the link. Upstream ticks it by default, which listed every Outlook room for all users of the server |
 | "Add guests" | Hidden; always `false` | External participants join by link and PIN, and Outlook already delivers the invitations. The guest-invite API only adds a second, redundant email |
 | Talk room deletion on event delete | Force-enabled, checkbox hidden | Always the correct behaviour for the organizer |
 | Talk room password | **Policy-aware PIN**, offered as a per-room action, default off | See [Room password](#room-password) |
@@ -78,7 +79,7 @@ conversation.
 The preset only sets the bit. The Talk web UI pairs it with "listed for all users" and messages that
 expire after an hour, but that pairing lives in the web UI's own creation dialog — the API takes
 `listable` and `messageExpiration` from the request. The connector therefore keeps sending
-`listable=0` (unless "Show in search" is ticked) and no expiry.
+`listable=0` (always, since 3.1.0.28) and no expiry.
 
 A voice chat has no lobby: the lobby box is cleared and locked while the option is ticked, and the
 previous choice is restored when it is unticked. The kind is fixed at creation; Talk cannot switch an

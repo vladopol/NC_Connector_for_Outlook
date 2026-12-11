@@ -523,10 +523,7 @@ namespace NcTalkOutlookAddIn.UI
             y = _talkDefaultAddUsersCheckBox.Bottom + checkGap;
 
             _talkDefaultLobbyCheckBox.Location = new Point(innerPadding, y);
-            y = _talkDefaultLobbyCheckBox.Bottom + checkGap;
-
-            _talkDefaultSearchCheckBox.Location = new Point(innerPadding, y);
-            y = _talkDefaultSearchCheckBox.Bottom + rowGap;
+            y = _talkDefaultLobbyCheckBox.Bottom + rowGap;
 
             if (_talkAddressbookWarningPanel.Visible)
             {
@@ -772,10 +769,7 @@ namespace NcTalkOutlookAddIn.UI
             _talkDefaultLobbyCheckBox.Location = new Point(12, 132);
             _talkDefaultsGroup.Controls.Add(_talkDefaultLobbyCheckBox);
 
-            _talkDefaultSearchCheckBox.Text = Strings.TalkSearchCheck;
-            _talkDefaultSearchCheckBox.AutoSize = true;
-            _talkDefaultSearchCheckBox.Location = new Point(12, 156);
-            _talkDefaultsGroup.Controls.Add(_talkDefaultSearchCheckBox);
+            // "Show in search" hidden — rooms are never listed (see TalkLinkForm).
 
             // TalkDeleteRoomOnEventDelete is force-enabled and not shown in UI.
 

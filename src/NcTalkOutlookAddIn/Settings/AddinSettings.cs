@@ -47,7 +47,7 @@ namespace NcTalkOutlookAddIn.Settings
             ShareBlockLang = "default";
             EventDescriptionLang = "default";
             TalkDefaultLobbyEnabled = true;
-            TalkDefaultSearchVisible = true;
+            TalkDefaultSearchVisible = false;
             TalkDefaultRoomType = TalkRoomType.EventConversation;
             // A room password is the exception, not the rule: the meeting link plus the lobby
             // already gate entry, and the dialog now offers the password as an explicit action.

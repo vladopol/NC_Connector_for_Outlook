@@ -219,7 +219,7 @@ namespace NcTalkOutlookAddIn.UI
             InitializeSettingsOptionCheckBox(_addUsersCheckBox, Strings.TalkAddUsersCheck);
             // AddGuests hidden — external users connect via room link and password.
             InitializeSettingsOptionCheckBox(_lobbyCheckBox, Strings.TalkLobbyCheck);
-            InitializeSettingsOptionCheckBox(_searchCheckBox, Strings.TalkSearchCheck);
+            // "Show in search" hidden — a room is reached only by its members and the room link (listable = none).
 
             _moderatorGroup.Text = Strings.TalkModeratorGroup;
 
@@ -476,8 +476,7 @@ namespace NcTalkOutlookAddIn.UI
                 _voiceRoomCheckBox.Location = new Point(settingsLeft, settingsTop);
                 _addUsersCheckBox.Location = new Point(settingsLeft, settingsTop + settingsLineGap);
                 _lobbyCheckBox.Location = new Point(settingsLeft, settingsTop + (settingsLineGap * 2));
-                _searchCheckBox.Location = new Point(settingsLeft, settingsTop + (settingsLineGap * 3));
-                int settingsGroupHeight = _searchCheckBox.Bottom + ScaleLogical(14);
+                int settingsGroupHeight = _lobbyCheckBox.Bottom + ScaleLogical(14);
                 _settingsGroup.Height = Math.Max(ScaleLogical(108), settingsGroupHeight);
 
                 y = _settingsGroup.Bottom + verticalGap;
@@ -597,7 +596,6 @@ namespace NcTalkOutlookAddIn.UI
             bool addUsersDefault = defaults == null || defaults.TalkDefaultAddUsers;
             bool addGuestsDefault = defaults != null && defaults.TalkDefaultAddGuests;
             bool lobbyDefault = defaults == null || defaults.TalkDefaultLobbyEnabled;
-            bool searchDefault = defaults == null || defaults.TalkDefaultSearchVisible;
             TalkRoomType roomTypeDefault = defaults != null ? defaults.TalkDefaultRoomType : TalkRoomType.EventConversation;
 
             if (PolicyUiHelper.IsPolicyDomainActive(_backendPolicyStatus, "talk"))
@@ -624,10 +622,6 @@ namespace NcTalkOutlookAddIn.UI
                 {
                     lobbyDefault = policyBool;
                 }
-                if (_backendPolicyStatus.TryGetPolicyBool("talk", "talk_show_in_search", out policyBool))
-                {
-                    searchDefault = policyBool;
-                }
 
                 policyString = _backendPolicyStatus.GetPolicyString("talk", "talk_room_type");
                 if (!string.IsNullOrWhiteSpace(policyString))
@@ -652,7 +646,7 @@ namespace NcTalkOutlookAddIn.UI
             _addUsersCheckBox.Checked = addUsersDefault;
             _addGuestsCheckBox.Checked = addGuestsDefault;
             _lobbyCheckBox.Checked = lobbyDefault;
-            _searchCheckBox.Checked = searchDefault;
+            _searchCheckBox.Checked = false;
 
             if (!_eventConversationsSupported && roomTypeDefault == TalkRoomType.EventConversation)
             {
@@ -662,7 +656,7 @@ namespace NcTalkOutlookAddIn.UI
             SelectRoomType(roomTypeDefault);
 
             LobbyUntilStart = _lobbyCheckBox.Checked;
-            SearchVisible = _searchCheckBox.Checked;
+            SearchVisible = false;
             AddUsers = _addUsersCheckBox.Checked;
             AddGuests = _addGuestsCheckBox.Checked;
             ModeratorIds = new List<string>();
@@ -846,7 +840,7 @@ namespace NcTalkOutlookAddIn.UI
 
             VoiceRoom = _voiceRoomCheckBox.Checked;
             LobbyUntilStart = !VoiceRoom && _lobbyCheckBox.Checked;
-            SearchVisible = _searchCheckBox.Checked;
+            SearchVisible = false;
             AddUsers = _addUsersCheckBox.Checked;
             AddGuests = false;
             SelectedRoomType = TalkRoomType.EventConversation;
