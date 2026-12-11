@@ -145,6 +145,7 @@ namespace NcTalkOutlookAddIn.Controllers
                     Password = dialog.TalkPassword,
                     LobbyEnabled = dialog.LobbyUntilStart,
                     SearchVisible = dialog.SearchVisible,
+                    VoiceRoom = dialog.VoiceRoom,
                     RoomType = dialog.SelectedRoomType,
                     AppointmentStart = start,
                     AppointmentEnd = end,
@@ -156,7 +157,7 @@ namespace NcTalkOutlookAddIn.Controllers
                     AddGuests = dialog.AddGuests,
                     ModeratorIds = dialog.ModeratorIds
                 };
-                NextcloudTalkAddIn.LogTalkMessage("Room request prepared (title='" + request.Title + "', type=" + request.RoomType + ", lobby=" + request.LobbyEnabled + ", search=" + request.SearchVisible + ", passwordSet=" + (!string.IsNullOrEmpty(request.Password)) + ").");
+                NextcloudTalkAddIn.LogTalkMessage("Room request prepared (title='" + request.Title + "', type=" + request.RoomType + ", voice=" + request.VoiceRoom + ", lobby=" + request.LobbyEnabled + ", search=" + request.SearchVisible + ", passwordSet=" + (!string.IsNullOrEmpty(request.Password)) + ").");
 
                 string existingToken = TalkAppointmentController.GetUserPropertyText(appointment, NextcloudTalkAddIn.IcalToken);
                 if (!string.IsNullOrWhiteSpace(existingToken))

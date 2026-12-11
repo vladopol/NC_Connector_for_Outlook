@@ -528,6 +528,7 @@ namespace NcTalkOutlookAddIn.Utilities
         internal static string TalkPasswordRemove { get { return Get("talk_password_remove", "Remove password"); } }
         internal static string TalkPasswordLabel { get { return Get("sharing_password_label", "Password"); } }
         internal static string TalkPasswordGenerate { get { return Get("ui_password_generate_label", "Generate"); } }
+        internal static string TalkVoiceRoomCheck { get { return Get("ui_create_voiceroom_label", "Voice chat (quick join)"); } }
         internal static string TalkLobbyCheck { get { return Get("ui_create_lobby_label", "Lobby until start time"); } }
         internal static string TalkSearchCheck { get { return Get("ui_create_listable_label", "Show in search"); } }
         internal static string TalkSettingsGroup { get { return Get("talk_section_settings", "Talk settings"); } }
@@ -654,6 +655,20 @@ namespace NcTalkOutlookAddIn.Utilities
                     Get("talk_option_listable_line2", "⚠️ Makes it easier to find again, but is discoverable for all users."));
             }
         }
+
+        internal static string TooltipVoiceRoom
+        {
+            get
+            {
+                return BuildTooltip(
+                    Get("talk_option_voiceroom_title", "🎧 Voice chat"),
+                    Get("talk_option_voiceroom_line1", "Opening the link shows the device check with a Join button, nothing else"),
+                    Get("talk_option_voiceroom_line2", "Joining is silent: nobody is rung, there is no 'call started' notification"),
+                    Get("talk_option_voiceroom_line3", "No lobby. The type is fixed when the room is created"));
+            }
+        }
+
+        internal static string TooltipLobbyVoiceRoom { get { return Get("talk_option_lobby_voiceroom", "A voice chat has no lobby. Untick \"Voice chat\" to use one."); } }
 
         internal static string TooltipLobby
         {

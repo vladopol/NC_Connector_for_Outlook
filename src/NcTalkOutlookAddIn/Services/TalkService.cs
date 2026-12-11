@@ -61,7 +61,7 @@ namespace NcTalkOutlookAddIn.Services
             }
             try
             {
-                LogTalk("CreateRoom attempt includeEvent=" + includeEvent + " lobby=" + request.LobbyEnabled + " listable=" + request.SearchVisible + " addUsers=" + request.AddUsers + " addGuests=" + request.AddGuests);
+                LogTalk("CreateRoom attempt includeEvent=" + includeEvent + " voice=" + request.VoiceRoom + " lobby=" + request.LobbyEnabled + " listable=" + request.SearchVisible + " addUsers=" + request.AddUsers + " addGuests=" + request.AddGuests);
                 IDictionary<string, object> payload = BuildCreatePayload(request, includeEvent);
 
                 IDictionary<string, object> responseData;
@@ -128,7 +128,10 @@ namespace NcTalkOutlookAddIn.Services
         }
 
                 // Updates the lobby time of an existing Talk room.
-        internal void UpdateLobby(string roomToken, DateTime start, DateTime end, bool isEventConversation)
+        // The event binding (start/end) is moved for every event conversation; the lobby timer only
+        // when the room has a lobby. Before 3.1.0.27 the lobby was switched on unconditionally here,
+        // so moving a meeting created without a lobby put one in place.
+        internal void UpdateLobby(string roomToken, DateTime start, DateTime end, bool isEventConversation, bool lobbyEnabled)
         {
             EnsureConfiguration();
 
@@ -155,7 +158,14 @@ namespace NcTalkOutlookAddIn.Services
                 }
             }
 
-            TryUpdateLobbyInternal(roomToken, start, baseUrl, false);
+            if (lobbyEnabled)
+            {
+                TryUpdateLobbyInternal(roomToken, start, baseUrl, false);
+            }
+            else
+            {
+                LogTalk("UpdateLobby: lobby off, only the event binding moved (token=" + roomToken + ").");
+            }
         }
 
                 // Deletes the Talk room (removes the current participant) and ignores 404.
@@ -236,6 +246,13 @@ namespace NcTalkOutlookAddIn.Services
             payload["roomName"] = string.IsNullOrWhiteSpace(request.Title) ? "Meeting" : request.Title.Trim();
             payload["listable"] = request.SearchVisible ? ListableUsers : ListableNone;
             payload["participants"] = new Dictionary<string, object>();
+            if (request.VoiceRoom)
+            {
+                // Only sets the voice-room bit. The defaults the Talk web UI pairs with this preset
+                // (listed for all users, messages expire after an hour) are applied by that UI, not
+                // by the API, so listable/messageExpiration stay as requested here.
+                payload["preset"] = "voiceroom";
+            }
 
             if (!string.IsNullOrWhiteSpace(request.Password))
             {

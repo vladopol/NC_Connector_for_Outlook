@@ -80,6 +80,24 @@
   "ui_password_error_text": {
     "message": "Please enter at least 5 characters."
   },
+  "ui_create_voiceroom_label": {
+    "message": "Voice chat (quick join)"
+  },
+  "talk_option_voiceroom_title": {
+    "message": "🎧 Voice chat"
+  },
+  "talk_option_voiceroom_line1": {
+    "message": "Opening the link shows the device check with a Join button, nothing else"
+  },
+  "talk_option_voiceroom_line2": {
+    "message": "Joining is silent: nobody is rung, there is no 'call started' notification"
+  },
+  "talk_option_voiceroom_line3": {
+    "message": "No lobby. The type is fixed when the room is created"
+  },
+  "talk_option_lobby_voiceroom": {
+    "message": "A voice chat has no lobby. Untick \"Voice chat\" to use one."
+  },
   "ui_create_lobby_label": {
     "message": "Lobby until start time"
   },

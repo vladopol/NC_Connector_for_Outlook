@@ -80,6 +80,24 @@
   "ui_password_error_text": {
     "message": "Пожалуйста, введите не менее 5 символов."
   },
+  "ui_create_voiceroom_label": {
+    "message": "Голосовой чат (быстрый вход)"
+  },
+  "talk_option_voiceroom_title": {
+    "message": "🎧 Голосовой чат"
+  },
+  "talk_option_voiceroom_line1": {
+    "message": "По ссылке сразу открывается проверка устройств с кнопкой входа в звонок"
+  },
+  "talk_option_voiceroom_line2": {
+    "message": "Вход в звонок тихий: никому не звонит, уведомления «звонок начат» нет"
+  },
+  "talk_option_voiceroom_line3": {
+    "message": "Без лобби. Тип задаётся при создании комнаты и потом не меняется"
+  },
+  "talk_option_lobby_voiceroom": {
+    "message": "В голосовом чате лобби нет. Чтобы включить лобби, снимите «Голосовой чат»."
+  },
   "ui_create_lobby_label": {
     "message": "Лобби до времени начала"
   },

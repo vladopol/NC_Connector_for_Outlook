@@ -44,6 +44,7 @@ namespace NcTalkOutlookAddIn.UI
         private readonly Button _passwordGenerateButton = new Button();
         private readonly CheckBox _addUsersCheckBox = new CheckBox();
         private readonly CheckBox _addGuestsCheckBox = new CheckBox();
+        private readonly CheckBox _voiceRoomCheckBox = new CheckBox();
         private readonly CheckBox _lobbyCheckBox = new CheckBox();
         private readonly CheckBox _searchCheckBox = new CheckBox();
         private readonly GroupBox _moderatorGroup = new GroupBox();
@@ -88,6 +89,11 @@ namespace NcTalkOutlookAddIn.UI
         private string _talkPassword;
         private bool _lobbyUntilStart;
         private bool _searchVisible;
+        private bool _voiceRoom;
+        // Lobby choice to give back when "voice chat" is unticked: a voice chat has no lobby, so the
+        // box is cleared and locked while it is ticked.
+        private bool _lobbyBeforeVoiceRoom;
+        private bool _voiceRoomLobbyLocked;
         private TalkRoomType _selectedRoomType;
         private bool _addUsers;
         private bool _addGuests;
@@ -115,6 +121,12 @@ namespace NcTalkOutlookAddIn.UI
         {
             get { return _searchVisible; }
             private set { _searchVisible = value; }
+        }
+
+        internal bool VoiceRoom
+        {
+            get { return _voiceRoom; }
+            private set { _voiceRoom = value; }
         }
 
         internal TalkRoomType SelectedRoomType
@@ -202,6 +214,8 @@ namespace NcTalkOutlookAddIn.UI
 
             _settingsGroup.Text = Strings.TalkSettingsGroup;
 
+            InitializeSettingsOptionCheckBox(_voiceRoomCheckBox, Strings.TalkVoiceRoomCheck);
+            _voiceRoomCheckBox.CheckedChanged += (s, e) => UpdateVoiceRoomState();
             InitializeSettingsOptionCheckBox(_addUsersCheckBox, Strings.TalkAddUsersCheck);
             // AddGuests hidden — external users connect via room link and password.
             InitializeSettingsOptionCheckBox(_lobbyCheckBox, Strings.TalkLobbyCheck);
@@ -332,6 +346,7 @@ namespace NcTalkOutlookAddIn.UI
             _toolTip.AutoPopDelay = 20000;
             _toolTip.InitialDelay = 250;
             _toolTip.ReshowDelay = 150;
+            _toolTip.SetToolTip(_voiceRoomCheckBox, Strings.TooltipVoiceRoom);
             _toolTip.SetToolTip(_addUsersCheckBox, Strings.TooltipAddUsers);
             _toolTip.SetToolTip(_lobbyCheckBox, Strings.TooltipLobby);
             _toolTip.SetToolTip(_searchCheckBox, Strings.TooltipSearchVisible);
@@ -458,9 +473,10 @@ namespace NcTalkOutlookAddIn.UI
                 int settingsLeft = ScaleLogical(12);
                 int settingsTop = ScaleLogical(24);
                 int settingsLineGap = ScaleLogical(24);
-                _addUsersCheckBox.Location = new Point(settingsLeft, settingsTop);
-                _lobbyCheckBox.Location = new Point(settingsLeft, settingsTop + settingsLineGap);
-                _searchCheckBox.Location = new Point(settingsLeft, settingsTop + (settingsLineGap * 2));
+                _voiceRoomCheckBox.Location = new Point(settingsLeft, settingsTop);
+                _addUsersCheckBox.Location = new Point(settingsLeft, settingsTop + settingsLineGap);
+                _lobbyCheckBox.Location = new Point(settingsLeft, settingsTop + (settingsLineGap * 2));
+                _searchCheckBox.Location = new Point(settingsLeft, settingsTop + (settingsLineGap * 3));
                 int settingsGroupHeight = _searchCheckBox.Bottom + ScaleLogical(14);
                 _settingsGroup.Height = Math.Max(ScaleLogical(108), settingsGroupHeight);
 
@@ -654,6 +670,11 @@ namespace NcTalkOutlookAddIn.UI
             ApplyPolicyWarningUi();
             ApplyPolicyLockState();
             ApplySystemAddressbookLockState();
+            // Quick join is what rooms from Outlook are for; an ordinary event conversation is the
+            // exception and is chosen by unticking. Applied after the policy locks so the lobby box
+            // ends up cleared and locked even where a policy enabled it.
+            _voiceRoomCheckBox.Checked = true;
+            UpdateVoiceRoomState();
             UpdatePasswordState();
             UpdateModeratorHint();
         }
@@ -823,13 +844,35 @@ namespace NcTalkOutlookAddIn.UI
                 return;
             }
 
-            LobbyUntilStart = _lobbyCheckBox.Checked;
+            VoiceRoom = _voiceRoomCheckBox.Checked;
+            LobbyUntilStart = !VoiceRoom && _lobbyCheckBox.Checked;
             SearchVisible = _searchCheckBox.Checked;
             AddUsers = _addUsersCheckBox.Checked;
             AddGuests = false;
             SelectedRoomType = TalkRoomType.EventConversation;
 
             ModeratorIds = CollectCheckedModeratorIds();
+        }
+
+        private void UpdateVoiceRoomState()
+        {
+            bool voice = _voiceRoomCheckBox.Checked;
+            if (voice && !_voiceRoomLobbyLocked)
+            {
+                _lobbyBeforeVoiceRoom = _lobbyCheckBox.Checked;
+                _lobbyCheckBox.Checked = false;
+                _lobbyCheckBox.Enabled = false;
+                _voiceRoomLobbyLocked = true;
+                _disabledTooltipHints.Apply(_lobbyCheckBox, Strings.TooltipLobbyVoiceRoom, true);
+            }
+            else if (!voice && _voiceRoomLobbyLocked)
+            {
+                bool lockLobby = IsPolicyLocked("talk_lobby_active");
+                _lobbyCheckBox.Checked = _lobbyBeforeVoiceRoom;
+                _lobbyCheckBox.Enabled = !lockLobby;
+                _voiceRoomLobbyLocked = false;
+                _disabledTooltipHints.Apply(_lobbyCheckBox, lockLobby ? Strings.PolicyAdminControlledTooltip : Strings.TooltipLobby, lockLobby);
+            }
         }
 
         private void UpdatePasswordState()

@@ -59,12 +59,33 @@ monotonically ordered in Add/Remove Programs.
 | IFB (Free/Busy local HTTP listener) | **Removed entirely.** `FreeBusyServer.cs` deleted; `IfbEnabled` / `IfbPort` / `IfbDays` settings gone | Exchange serves free/busy natively, and the listener was force-disabled every session anyway. **`IfbAddressBookCache` and `IfbCacheHours` are kept** — they are unrelated to the listener and are actively used by Talk and FileLink for the Nextcloud user lookup. `FreeBusyManager` now holds only a one-time registry restore, in case an older build ever hijacked Outlook's native free/busy paths |
 | Email signature | **Removed entirely** — files, settings fields, hidden tab | Requires a server-side Nextcloud component never installed here. The tab was already hidden upstream, but the runtime still performed an uncached synchronous network policy check on every compose, reply and forward — the root cause of a Reading Pane rendering bug |
 | Room type selector | Hidden; always `EventConversation` | Outlook meetings map to Event Conversations. Group conversations are created in Talk directly |
+| Voice chat | **"Voice chat (quick join)" ticked by default** — `preset=voiceroom`, no lobby | Join from the link in one click, silent join. See [Voice chat](#voice-chat) |
 | "Add guests" | Hidden; always `false` | External participants join by link and PIN, and Outlook already delivers the invitations. The guest-invite API only adds a second, redundant email |
 | Talk room deletion on event delete | Force-enabled, checkbox hidden | Always the correct behaviour for the organizer |
 | Talk room password | **Policy-aware PIN**, offered as a per-room action, default off | See [Room password](#room-password) |
 | Talk room title field | **Removed from the dialog** | See [Room name](#room-name) |
 | Moderators | **Additions**, chosen from the meeting's attendees | See [Moderators](#moderators) |
 | Share folder name | Derived from the mail subject | See [Share name](#share-name) |
+
+### Voice chat
+
+Talk 25 has a room kind "voice chat" (`preset=voiceroom`, attribute bit `VOICE_ROOM`): opening the room
+goes straight to the device check with a Join button, joining is silent (nobody is rung, no "call
+started" notification), there is no "end call for everyone", and leaving the call returns to the Talk
+start page. The dialog creates this kind by default; unticking the option gives the ordinary event
+conversation.
+
+The preset only sets the bit. The Talk web UI pairs it with "listed for all users" and messages that
+expire after an hour, but that pairing lives in the web UI's own creation dialog — the API takes
+`listable` and `messageExpiration` from the request. The connector therefore keeps sending
+`listable=0` (unless "Show in search" is ticked) and no expiry.
+
+A voice chat has no lobby: the lobby box is cleared and locked while the option is ticked, and the
+previous choice is restored when it is unticked. The kind is fixed at creation; Talk cannot switch an
+existing room, so replacing it means recreating the room.
+
+Before 3.1.0.27 moving a meeting switched the lobby on for any event conversation
+(`UpdateLobby` always sent `state=1`). It now sets the lobby timer only for rooms that have one.
 
 ### Room password
 
@@ -366,6 +387,8 @@ Candidates for contributing back:
    share folder was named after a UI label.
 9. The Talk dialog's title field writing itself back into `appointment.Subject`, silently renaming a
    meeting whose subject Outlook had not yet committed.
+10. Moving a meeting switching the lobby on for an event conversation created without one
+    (`TalkService.UpdateLobby` always sent `state=1`).
 
 ## Verification status
 

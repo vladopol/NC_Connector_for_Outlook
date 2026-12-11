@@ -4,6 +4,35 @@ All notable changes to **NC Connector for Outlook** will be documented in this f
 
 This project follows the principles of **Keep a Changelog** and **Semantic Versioning**.
 
+## [3.1.0.27] - 2026-12-11
+
+Fork patch on upstream 3.1.0.
+
+---
+
+### Rooms from Outlook are "voice chats" by default
+
+- **New "Voice chat (quick join)" option in the room dialog, ticked by default.** The room is created
+  with `preset=voiceroom` (Talk 25). Opening the link shows the device check with a single Join
+  button; joining rings nobody and sends no "call started" notification. Unticking gives the ordinary
+  event conversation as before.
+- **Only the voice-room bit is taken from the preset.** The Talk web UI pairs this preset with
+  "listed for all users" and a one-hour message expiry, but the API does not: `listable` and
+  `messageExpiration` stay as the dialog sets them (not listed unless "Show in search" is ticked,
+  messages kept with the room).
+- **A voice chat has no lobby.** While the option is ticked the lobby box is cleared and locked; the
+  previous choice comes back when it is unticked. The type is fixed at creation — Talk cannot switch
+  an existing room.
+- Verified against the production server (Talk 25.0.8): the room is created as an event conversation
+  with the voice-room attribute, `listable=0`, no lobby; a participant and a guest join from the link.
+
+### Moving a meeting no longer switches the lobby on
+
+- `TalkService.UpdateLobby` set the lobby (`state=1`) on every timing change of an event
+  conversation, even for a room created without one. It now moves only the event binding when the
+  lobby is off, and sets the timer only when it is on. An unknown lobby state keeps the old
+  behaviour.
+
 ## [3.1.0.26] - 2026-11-25
 
 Fork patch on upstream 3.1.0.

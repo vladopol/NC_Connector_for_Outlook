@@ -18,6 +18,10 @@ namespace NcTalkOutlookAddIn.Models
 
         public bool SearchVisible { get; set; }
 
+        // Talk 25 "voice room" (preset=voiceroom): opening the link goes straight to the join
+        // dialog, joining rings nobody. Set only at creation; the server cannot switch it later.
+        public bool VoiceRoom { get; set; }
+
         public TalkRoomType RoomType { get; set; }
 
         public DateTime? AppointmentStart { get; set; }

@@ -234,7 +234,8 @@ namespace NcTalkOutlookAddIn.Services
 
             try
             {
-                service.UpdateLobby(token, start.ToUniversalTime(), end, snapshot.IsEventConversation);
+                // An unknown lobby state keeps the old behaviour (timer set) rather than guessing "off".
+                service.UpdateLobby(token, start.ToUniversalTime(), end, snapshot.IsEventConversation, snapshot.LobbyEnabled || !snapshot.LobbyKnown);
                 LogTalk("Room timing synced (token=" + token
                         + ", start=" + start.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture)
                         + ", end=" + end.ToString("o", CultureInfo.InvariantCulture) + ").");
