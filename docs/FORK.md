@@ -88,6 +88,17 @@ existing room, so replacing it means recreating the room.
 Before 3.1.0.27 moving a meeting switched the lobby on for any event conversation
 (`UpdateLobby` always sent `state=1`). It now sets the lobby timer only for rooms that have one.
 
+What participants get, checked against Talk 25.0.8 (December 2026):
+
+- "Silent" means nobody is rung and there is no "call started" notification. The short join and
+  leave sounds inside the call remain, as in any call.
+- The stock Talk 25.0.8 web UI shows a guest without a name two name prompts at once (the guest
+  welcome window over the device check) and gives a guest no way to leave the call except closing
+  the tab. This deployment runs its own build of the Talk web UI that fixes both; that build lives
+  outside this repository. The connector does not depend on it.
+- A voice chat sends no reminder when the meeting starts. That is planned as a Talk bot on the
+  server, not in the connector.
+
 ### Room password
 
 A Talk room password is a PIN for a meeting room, not an account credential: guests read it aloud
@@ -399,6 +410,14 @@ runs on push to `main` and on manual dispatch; it creates no tags and no release
 
 `gh` resolves an ambiguous repository when both `origin` and `upstream` remotes exist — always pass
 `-R vladopol/NC_Connector_for_Outlook`, or set a default once with `gh repo set-default`.
+
+**3.1.0.28 is verified in Outlook** (December 2026; it includes the changes of 3.1.0.26 and
+3.1.0.27): a room created from a meeting is an event conversation with the voice-chat attribute, not
+listed (`listable=0`) and without a lobby; the room dialog lays out correctly without the
+"Show in search" row. Found while testing it: upstream ticks "Show in search" by default, so rooms
+created by earlier versions were listed for every user of the server — 3.1.0.28 removes the option,
+and rooms that already exist have to be unlisted on the server (`occ talk:room:update <token>
+--listable=0`).
 
 **Versions 3.1.0.10 through 3.1.0.25 are verified in Outlook** in the target environment. Confirmed
 working against a live Nextcloud and Exchange:

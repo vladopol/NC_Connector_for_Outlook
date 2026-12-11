@@ -17,6 +17,8 @@ Fork patch on upstream 3.1.0.
   ticks the option by default, so rooms created from Outlook so far were visible to every user of the
   server in Talk's "Open conversations" and could be joined by anyone. Existing rooms are not changed
   by the connector.
+- Verified in Outlook against the production server (Talk 25.0.8): the room is created as an event
+  conversation with the voice-chat attribute, `listable=0`, no lobby.
 
 ## [3.1.0.27] - 2026-12-11
 
