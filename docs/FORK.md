@@ -96,8 +96,11 @@ What participants get, checked against Talk 25.0.8 (December 2026):
   welcome window over the device check) and gives a guest no way to leave the call except closing
   the tab. This deployment runs its own build of the Talk web UI that fixes both; that build lives
   outside this repository. The connector does not depend on it.
-- A voice chat sends no reminder when the meeting starts. That is planned as a Talk bot on the
-  server, not in the connector.
+- The connector itself sends no reminder when the meeting starts. On this deployment a server-side
+  Talk bot ("Ассистент встречи") posts one message in the voice chat at the start time: everyone is
+  mentioned when no participant is in the call yet (guests do not count), otherwise only the
+  participants who are not in the call. Talk turns the mention into the usual notification and push.
+  The bot lives on the server, outside this repository; the connector does not depend on it.
 
 ### Room password
 
