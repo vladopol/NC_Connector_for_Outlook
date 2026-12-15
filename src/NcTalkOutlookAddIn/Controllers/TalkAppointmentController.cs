@@ -80,12 +80,20 @@ namespace NcTalkOutlookAddIn.Controllers
             }
             else
             {
-                appointment.Body = TalkDescriptionTemplateController.UpdateBodyWithTalkBlock(
-                    appointment.Body,
+                string block = TalkDescriptionTemplateController.BuildPlainTalkBlock(
                     result.RoomUrl,
                     request.Password,
                     request.DescriptionLanguage,
                     request.InvitationTemplate);
+                if (!TryInsertTalkBlockAtCursor(appointment, block))
+                {
+                    appointment.Body = TalkDescriptionTemplateController.UpdateBodyWithTalkBlock(
+                        appointment.Body,
+                        result.RoomUrl,
+                        request.Password,
+                        request.DescriptionLanguage,
+                        request.InvitationTemplate);
+                }
             }
 
             // Additional moderators are promoted after creation; the organizer keeps ownership and
@@ -535,6 +543,182 @@ namespace NcTalkOutlookAddIn.Controllers
                 NextcloudTalkAddIn.ShowWarningDialog(string.IsNullOrWhiteSpace(message)
                     ? Strings.WarningModeratorTransferFailed
                     : string.Format(Strings.WarningModeratorTransferFailedWithReasonFormat, message));
+            }
+        }
+
+        // Types the plain-text Talk block where the cursor stands in the open meeting window and
+        // leaves the cursor one blank line below it, so the link lands where the organizer looks
+        // (a meeting created from a long mail thread is otherwise read only at the top). Returns
+        // false when the window or its editor is not available, or when the body already holds a
+        // Talk block (room replacement): the caller then rewrites the whole body instead.
+        private static bool TryInsertTalkBlockAtCursor(Outlook.AppointmentItem appointment, string block)
+        {
+            if (appointment == null || string.IsNullOrWhiteSpace(block))
+            {
+                return false;
+            }
+
+            Outlook.Inspector inspector = null;
+            object document = null;
+            object window = null;
+            object selection = null;
+            try
+            {
+                if (TalkDescriptionTemplateController.ContainsTalkBlock(appointment.Body ?? string.Empty))
+                {
+                    NextcloudTalkAddIn.LogTalkMessage("Appointment body already holds a Talk block; rewriting the body instead of inserting at the cursor.");
+                    return false;
+                }
+
+                inspector = appointment.GetInspector;
+                document = inspector != null ? inspector.WordEditor : null;
+                // The document's own window, not Word's application-wide Selection: with several
+                // items open, the latter may belong to another window.
+                window = document != null ? OutlookWordEditorContext.GetProperty(document, "ActiveWindow") : null;
+                selection = window != null ? OutlookWordEditorContext.GetProperty(window, "Selection") : null;
+                if (selection == null)
+                {
+                    NextcloudTalkAddIn.LogTalkMessage("Appointment editor unavailable; Talk block goes to the top of the body.");
+                    return false;
+                }
+
+                int start = OutlookWordEditorContext.GetIntProperty(selection, "Start");
+                // Selected text is kept: the block goes in front of it.
+                OutlookWordEditorContext.InvokeMethod(selection, "SetRange", new object[] { start, start });
+
+                // Layout around the block, whatever the cursor position: the line the cursor is on
+                // is never split; text before the block is followed by one blank line; the block;
+                // one blank line; then the text that followed. The cursor ends up on the line after
+                // that blank line.
+                string before = start > 0 ? ReadDocumentText(document, start - 1, start) : string.Empty;
+                bool atLineStart = before.Length == 0 || IsLineBreak(before);
+                if (!atLineStart)
+                {
+                    // Mid-line: move to the nearest line break first, so the sentence stays whole.
+                    // MoveUntil walks the document as Word sees it, hyperlink fields included.
+                    OutlookWordEditorContext.InvokeMethod(selection, "MoveUntil", new object[] { "\r\v\f", WordForward });
+                    start = OutlookWordEditorContext.GetIntProperty(selection, "Start");
+                }
+                bool textBefore;
+                if (!atLineStart)
+                {
+                    textBefore = true;
+                }
+                else if (start < 2)
+                {
+                    // Top of the body, or the first line is empty.
+                    textBefore = false;
+                }
+                else
+                {
+                    textBefore = !IsLineBreak(ReadDocumentText(document, start - 2, start - 1));
+                }
+                string at = ReadDocumentText(document, start, start + 1);
+                bool textAfterOnLine = at.Length > 0 && !IsLineBreak(at);
+
+                if (!atLineStart)
+                {
+                    // End the cursor's line before the blank line.
+                    TypeParagraph(selection);
+                }
+                if (textBefore)
+                {
+                    TypeParagraph(selection);
+                }
+
+                string[] lines = block.Trim('\r', '\n').Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+                foreach (string line in lines)
+                {
+                    if (line.Length > 0)
+                    {
+                        OutlookWordEditorContext.InvokeMethod(selection, "TypeText", new object[] { line });
+                    }
+                    TypeParagraph(selection);
+                }
+
+                string placement;
+                if (textAfterOnLine)
+                {
+                    // The rest of the line moves down under one blank line; the cursor is at its start.
+                    TypeParagraph(selection);
+                    placement = "text-after";
+                }
+                else
+                {
+                    // The cursor's line was empty from the cursor on: it becomes the blank line
+                    // under the block, and the cursor moves to the line after it.
+                    int position = OutlookWordEditorContext.GetIntProperty(selection, "Start");
+                    int documentEnd = ReadDocumentEnd(document);
+                    if (position + 1 < documentEnd)
+                    {
+                        OutlookWordEditorContext.InvokeMethod(selection, "SetRange", new object[] { position + 1, position + 1 });
+                        placement = "empty-line";
+                    }
+                    else
+                    {
+                        // End of the body: add the blank line and a line for the cursor.
+                        TypeParagraph(selection);
+                        placement = "end";
+                    }
+                }
+
+                NextcloudTalkAddIn.LogTalkMessage("Talk block inserted at the cursor (position=" + start + ", midLine=" + !atLineStart + ", textBefore=" + textBefore + ", placement=" + placement + ").");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                DiagnosticsLogger.LogException(LogCategories.Talk, "Failed to insert the Talk block at the cursor; falling back to a body rewrite.", ex);
+                return false;
+            }
+            finally
+            {
+                ComInteropScope.TryRelease(selection, LogCategories.Talk, "Failed to release Word selection COM object.");
+                ComInteropScope.TryRelease(window, LogCategories.Talk, "Failed to release Word window COM object.");
+                ComInteropScope.TryRelease(document, LogCategories.Talk, "Failed to release Word editor COM object.");
+                ComInteropScope.TryRelease(inspector, LogCategories.Talk, "Failed to release appointment inspector COM object.");
+            }
+        }
+
+        // Word's wdForward: as far as the document goes.
+        private const int WordForward = 1073741823;
+
+        private static void TypeParagraph(object selection)
+        {
+            OutlookWordEditorContext.InvokeMethod(selection, "TypeParagraph", null);
+        }
+
+        // Paragraph mark, manual line break, end of table cell, page break.
+        private static bool IsLineBreak(string character)
+        {
+            return character == "\r" || character == "\v" || character == "\a" || character == "\f";
+        }
+
+        private static int ReadDocumentEnd(object document)
+        {
+            object content = null;
+            try
+            {
+                content = OutlookWordEditorContext.GetProperty(document, "Content");
+                return content != null ? OutlookWordEditorContext.GetIntProperty(content, "End") : 0;
+            }
+            finally
+            {
+                ComInteropScope.TryRelease(content, LogCategories.Talk, "Failed to release Word content COM object.");
+            }
+        }
+
+        private static string ReadDocumentText(object document, int start, int end)
+        {
+            object range = null;
+            try
+            {
+                range = OutlookWordEditorContext.InvokeMethod(document, "Range", new object[] { start, end });
+                object text = range != null ? OutlookWordEditorContext.GetProperty(range, "Text") : null;
+                return text as string ?? string.Empty;
+            }
+            finally
+            {
+                ComInteropScope.TryRelease(range, LogCategories.Talk, "Failed to release Word range COM object.");
             }
         }
 

@@ -67,6 +67,7 @@ monotonically ordered in Add/Remove Programs.
 | Talk room title field | **Removed from the dialog** | See [Room name](#room-name) |
 | Moderators | **Additions**, chosen from the meeting's attendees | See [Moderators](#moderators) |
 | Share folder name | Derived from the mail subject | See [Share name](#share-name) |
+| Meeting link in the body | **Typed where the cursor stands**, cursor left one blank line below (3.1.0.29); top of the body when that is not possible | Upstream appends it at the end. A meeting created from a mail thread carries the whole thread, and the link at the bottom is not found |
 
 ### Voice chat
 
@@ -140,6 +141,31 @@ The meeting subject is now the single source of the room name, and `TalkRoomSync
 aligned on every save. `ApplyRoomToAppointment` no longer writes `appointment.Subject`. The
 `talk_title` backend policy is no longer applied — nothing is left for it to control, and a pinned
 title would lose to the same sync. Two owners for one value is worse than none.
+
+### Meeting link in the body
+
+Upstream appends the meeting link block to the end of the meeting body. A meeting created from a mail
+carries the whole thread, so the link ended up under it where nobody scrolls.
+
+Since 3.1.0.29 the block is typed through the meeting window's editor at the cursor (plain-text
+description type, the default when no backend policy is set). The layout does not depend on where the
+cursor was:
+
+```
+text before the cursor        <- a cursor in mid-line moves to the end of its line; lines are never split
+                              <- one blank line (not added at the top of the body or under an empty line)
+Meeting link: ...
+https://.../call/...
+                              <- one blank line
+|text after the cursor        <- the cursor is left here (on a new empty line at the end of the body)
+```
+
+Selected text is kept and the block goes in front of it. The cursor is read when the room is applied,
+so a click into the body while the room is being created still counts.
+
+When the editor is not available, or the body already holds a Talk block (room replacement), the
+body is rewritten as before but with the block at the **top**. The HTML description type (set only by
+a backend policy, not used here) still appends at the end.
 
 ### Moderators
 

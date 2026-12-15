@@ -4,6 +4,28 @@ All notable changes to **NC Connector for Outlook** will be documented in this f
 
 This project follows the principles of **Keep a Changelog** and **Semantic Versioning**.
 
+## [3.1.0.29] - 2026-12-15
+
+Fork patch on upstream 3.1.0.
+
+---
+
+### The meeting link goes where the cursor is
+
+- **The meeting link block is typed at the cursor in the meeting window.** Upstream appended it to
+  the end of the body, so in a meeting created from a mail thread the link sat under the whole thread.
+  The layout is the same wherever the cursor is: text before the cursor ends its line and is followed
+  by one blank line, then the block, one blank line, and the text that followed the cursor. A line is
+  never split: a cursor in the middle of a line first moves to the nearest line break, and the block
+  goes under that line. No blank line is added where one already is (top of the
+  body, an empty line above). The cursor is left on the line after the blank line under the block.
+  Selected text is kept; the block goes in front of it.
+- When the cursor cannot be used (no editor, or the body already has a Talk block because the room is
+  being replaced), the block goes to the **top** of the body instead of the bottom.
+- Applies to the plain-text description type (the default). The HTML type, chosen only by a backend
+  policy, is unchanged.
+- Not yet verified in Outlook.
+
 ## [3.1.0.28] - 2026-12-11
 
 Fork patch on upstream 3.1.0.

@@ -39,7 +39,24 @@ namespace NcTalkOutlookAddIn.Controllers
             {
                 return block;
             }
-            return body.TrimEnd('\r', '\n') + "\r\n\r\n" + block;
+            // Fork: the block goes on top. A meeting created from a long mail thread is read only at
+            // the top, so a link at the bottom is not found. This path is the fallback for when the
+            // block cannot be typed at the cursor (see TalkAppointmentController).
+            return block + "\r\n\r\n" + body.Trim('\r', '\n');
+        }
+
+        internal static string BuildPlainTalkBlock(string roomUrl, string password, string languageOverride, string invitationTemplate)
+        {
+            return BuildTalkBodyBlock(roomUrl, password, languageOverride, invitationTemplate);
+        }
+
+        internal static bool ContainsTalkBlock(string body)
+        {
+            if (string.IsNullOrEmpty(body))
+            {
+                return false;
+            }
+            return !string.Equals(RemoveExistingTalkBlock(body), body, StringComparison.Ordinal);
         }
 
         internal static string UpdateHtmlBodyWithTalkBlock(string existingHtmlBody, string existingBody, string roomUrl, string password, string languageOverride, string invitationTemplate)
